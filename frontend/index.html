@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Minecraft Game – Web Client</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b1120;
+      color: #e5e7eb;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #111827;
+      padding: 16px 24px;
+      border-bottom: 1px solid #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #a5b4fc;
+    }
+    header small {
+      font-size: 12px;
+      color: #9ca3af;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+      padding: 16px;
+      height: calc(100vh - 64px);
+    }
+    .panel {
+      background: #111827;
+      border-radius: 10px;
+      padding: 12px 14px;
+      border: 1px solid #1f2937;
+      overflow-y: auto;
+    }
+    .panel h2 {
+      margin-top: 0;
+      font-size: 16px;
+      color: #fbbf24;
+    }
+    .api-group {
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #374151;
+    }
+    .api-group:last-child {
+      border-bottom: none;
+    }
+    .api-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+    .api-path {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      margin-top: 6px;
+      margin-bottom: 2px;
+      color: #d1d5db;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 12px;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 40px;
+    }
+    button {
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: none;
+      background: #4f46e5;
+      color: white;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #6366f1;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+    .tag {
+      display: inline-block;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #1f2937;
+      color: #9ca3af;
+      margin-right: 4px;
+      margin-bottom: 4px;
+    }
+    .tag.get { color: #22c55e; }
+    .tag.post { color: #0ea5e9; }
+    .tag.put { color: #facc15; }
+    .tag.db { color: #a855f7; }
+    .status-bar {
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: #020617;
+      border: 1px solid #1f2937;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .status-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      align-items: center;
+    }
+    .status-pill {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: #111827;
+      border: 1px solid #1f2937;
+    }
+    .status-pill.ok { color: #22c55e; border-color: #16a34a; }
+    .status-pill.err { color: #f97316; border-color: #ea580c; }
+    .status-pill.url { color: #38bdf8; }
+    #output {
+      background: #020617;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #1f2937;
+      min-height: 120px;
+    }
+    .small-help {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Minecraft Game – Client</h1>
+    <small>Dùng đủ 10 API từ <code>/api/game</code></small>
+  </div>
+  <div style="font-size:12px;color:#9ca3af;">
+    API base: <code id="apiBaseLabel"></code>
+  </div>
+</header>
+
+<div class="container">
+  <!-- LEFT: FORM GỌI API -->
+  <div class="panel">
+    <h2>📡 Thao tác API</h2>
+
+    <!-- 0. Xem tất cả người chơi -->
+    <div class="api-group">
+      <div class="api-title">0. Lấy toàn bộ người chơi</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/players</div>
+      <button onclick="callGet('/players')">Gọi API</button>
+    </div>
+
+    <!-- 1. Resources -->
+    <div class="api-group">
+      <div class="api-title">1. Lấy tất cả tài nguyên (resource)</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/resources</div>
+      <button onclick="callGet('/resources')">Gọi API</button>
+    </div>
+
+    <!-- 2. Players by mode -->
+    <div class="api-group">
+      <div class="api-title">2. Người chơi theo chế độ (GameMode)</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/players-by-mode?mode=...</div>
+      <label>Mode (ví dụ: Survival / Creative / Hardcore)</label>
+      <input id="modeInput" placeholder="Nhập tên chế độ chơi..." />
+      <button onclick="playersByMode()">Gọi API</button>
+      <div class="small-help">API dùng tham số <code>?mode=...</code> giống trên Swagger.</div>
+    </div>
+
+    <!-- 3. Weapon over 100 -->
+    <div class="api-group">
+      <div class="api-title">3. Vũ khí giá &gt; 100 exp</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/weapons-over-100</div>
+      <button onclick="callGet('/weapons-over-100')">Gọi API</button>
+    </div>
+
+    <!-- 4. Buyable items -->
+    <div class="api-group">
+      <div class="api-title">4. Item mua được theo EXP</div>
+      <div class="api-path">
+        <span class="tag get">GET</span> /api/game/buyable-items?exp=...
+      </div>
+      <label>EXP hiện tại</label>
+      <input type="number" id="expInput" placeholder="VD: 150" />
+      <button onclick="buyableItems()">Gọi API</button>
+    </div>
+
+    <!-- 5. Diamond items -->
+    <div class="api-group">
+      <div class="api-title">5. Item chứa 'kim cương' &amp; giá &lt; 500</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/diamond-items</div>
+      <button onclick="callGet('/diamond-items')">Gọi API</button>
+    </div>
+
+    <!-- 6. Transactions by player -->
+    <div class="api-group">
+      <div class="api-title">6. Lịch sử giao dịch của 1 người chơi</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/transactions/{playerId}</div>
+      <label>PlayerId</label>
+      <input type="number" id="txPlayerId" placeholder="Nhập ID người chơi..." />
+      <button onclick="transactionsByPlayer()">Gọi API</button>
+    </div>
+
+    <!-- 7. Add item -->
+    <div class="api-group">
+      <div class="api-title">7. Thêm item mới</div>
+      <div class="api-path"><span class="tag post">POST</span> /api/game/add-item</div>
+      <span class="tag db">Body JSON</span>
+      <label>Tên item</label>
+      <input id="itemName" placeholder="VD: Kiếm kim cương" />
+      <label>Mô tả</label>
+      <input id="itemDesc" placeholder="VD: Vũ khí sát thương cao" />
+      <label>Ảnh (URL)</label>
+      <input id="itemImage" placeholder="VD: https://..." />
+      <label>Giá (Price)</label>
+      <input type="number" id="itemPrice" placeholder="VD: 200" />
+      <label>Loại (Category)</label>
+      <input id="itemCategory" placeholder="VD: Weapon / Armor / Tool" />
+      <button onclick="addItem()">Gửi item</button>
+    </div>
+
+    <!-- 8. Change password -->
+    <div class="api-group">
+      <div class="api-title">8. Đổi mật khẩu người chơi</div>
+      <div class="api-path">
+        <span class="tag put">PUT</span> /api/game/change-password?playerId=..&amp;newPassword=..
+      </div>
+      <label>PlayerId</label>
+      <input type="number" id="pwdPlayerId" placeholder="Nhập ID người chơi..." />
+      <label>Mật khẩu mới</label>
+      <input type="password" id="pwdNew" placeholder="Nhập mật khẩu mới..." />
+      <button onclick="changePassword()">Đổi mật khẩu</button>
+      <div class="small-help">
+        API đang nhận tham số qua query string (không cần body JSON).
+      </div>
+    </div>
+
+    <!-- 9. Top items -->
+    <div class="api-group">
+      <div class="api-title">9. Item được mua nhiều nhất</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/top-items</div>
+      <button onclick="callGet('/top-items')">Gọi API</button>
+    </div>
+
+    <!-- 10. Player purchase count -->
+    <div class="api-group">
+      <div class="api-title">10. Số lần mua của từng người chơi</div>
+      <div class="api-path"><span class="tag get">GET</span> /api/game/player-purchase-count</div>
+      <button onclick="callGet('/player-purchase-count')">Gọi API</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: OUTPUT -->
+  <div class="panel">
+    <h2>📥 Kết quả / Log</h2>
+    <div class="status-bar">
+      <div class="status-left">
+        <span class="status-pill url" id="statusMethod">---</span>
+        <span class="status-pill" id="statusPath">/</span>
+      </div>
+      <div>
+        <span class="status-pill" id="statusCode">Chưa gọi</span>
+      </div>
+    </div>
+    <div class="small-help">
+      Kết quả JSON sẽ hiện bên dưới. Nếu lỗi CORS hoặc 500,… mày mở tab <b>Console</b> trong DevTools để xem thêm.
+    </div>
+    <div id="output">Chưa có dữ liệu.</div>
+  </div>
+</div>
+
+<script>
+  // 👇 CHỈNH Ở ĐÂY NẾU PORT API KHÁC
+  const API_BASE = "http://localhost:5147/api/game";
+
+  document.getElementById("apiBaseLabel").textContent = API_BASE;
+
+  function setStatus(method, path, status, isError) {
+    document.getElementById("statusMethod").textContent = method.toUpperCase();
+    document.getElementById("statusMethod").className =
+      "status-pill " + (method === "get" ? "ok" : method === "post" ? "ok" : "ok");
+    document.getElementById("statusPath").textContent = path;
+    const sc = document.getElementById("statusCode");
+    sc.textContent = status;
+    sc.className = "status-pill " + (isError ? "err" : "ok");
+  }
+
+  function showOutput(data) {
+    const out = document.getElementById("output");
+    if (typeof data === "string") {
+      out.textContent = data;
+    } else {
+      out.textContent = JSON.stringify(data, null, 2);
+    }
+  }
+
+  async function callApi(method, path, query = "", body = null) {
+    const url = API_BASE + path + (query ? "?" + query : "");
+    const options = { method: method.toUpperCase(), headers: {} };
+
+    if (body) {
+      options.headers["Content-Type"] = "application/json";
+      options.body = JSON.stringify(body);
+    }
+
+    setStatus(method, path + (query ? "?" + query : ""), "Đang gọi...", false);
+
+    try {
+      const res = await fetch(url, options);
+      const text = await res.text();
+
+      let data;
+      try { data = JSON.parse(text); }
+      catch { data = text || "(empty)"; }
+
+      setStatus(method, path + (query ? "?" + query : ""), res.status, !res.ok);
+      showOutput(data);
+    } catch (err) {
+      console.error(err);
+      setStatus(method, path, "ERROR", true);
+      showOutput("Lỗi fetch: " + err.message);
+    }
+  }
+
+  // ====== API HANDLERS ======
+
+  function callGet(path) {
+    callApi("get", path);
+  }
+
+  function playersByMode() {
+    const mode = document.getElementById("modeInput").value.trim();
+    if (!mode) {
+      alert("Nhập mode (VD: Survival, Creative, Hardcore, ...)");
+      return;
+    }
+    callApi("get", "/players-by-mode", "mode=" + encodeURIComponent(mode));
+  }
+
+  function buyableItems() {
+    const exp = document.getElementById("expInput").value.trim();
+    if (!exp) {
+      alert("Nhập EXP");
+      return;
+    }
+    callApi("get", "/buyable-items", "exp=" + encodeURIComponent(exp));
+  }
+
+  function transactionsByPlayer() {
+    const pid = document.getElementById("txPlayerId").value.trim();
+    if (!pid) {
+      alert("Nhập PlayerId");
+      return;
+    }
+    callApi("get", "/transactions/" + encodeURIComponent(pid));
+  }
+
+  function addItem() {
+    const name = document.getElementById("itemName").value.trim();
+    const desc = document.getElementById("itemDesc").value.trim();
+    const img  = document.getElementById("itemImage").value.trim();
+    const price = document.getElementById("itemPrice").value.trim();
+    const cat   = document.getElementById("itemCategory").value.trim();
+
+    if (!name || !price || !cat) {
+      alert("Tên, giá, category là bắt buộc.");
+      return;
+    }
+
+    const body = {
+      name: name,
+      description: desc,
+      imageUrl: img,
+      price: Number(price),
+      category: cat
+    };
+
+    callApi("post", "/add-item", "", body);
+  }
+
+  function changePassword() {
+    const pid = document.getElementById("pwdPlayerId").value.trim();
+    const pwd = document.getElementById("pwdNew").value.trim();
+
+    if (!pid || !pwd) {
+      alert("Nhập PlayerId và mật khẩu mới.");
+      return;
+    }
+
+    const query = "playerId=" + encodeURIComponent(pid) +
+                  "&newPassword=" + encodeURIComponent(pwd);
+
+    callApi("put", "/change-password", query, null);
+  }
+</script>
+
+</body>
+</html>
