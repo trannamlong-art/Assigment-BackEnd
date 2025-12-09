@@ -1,0 +1,58 @@
+USE MinecraftGameDB;
+GO
+
+DROP TABLE IF EXISTS TransactionHistory;
+DROP TABLE IF EXISTS Player;
+DROP TABLE IF EXISTS Vehicle;
+DROP TABLE IF EXISTS Item;
+DROP TABLE IF EXISTS GameMode;
+DROP TABLE IF EXISTS Resource;
+GO
+
+CREATE TABLE GameMode (
+    GameModeId INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(50) NOT NULL UNIQUE
+);
+
+CREATE TABLE Player (
+    PlayerId INT IDENTITY(1,1) PRIMARY KEY,
+    Email NVARCHAR(100) NOT NULL UNIQUE,
+    Password NVARCHAR(100) NOT NULL,
+    ExperiencePoint INT NOT NULL DEFAULT 0,
+    GameModeId INT NOT NULL,
+    FOREIGN KEY (GameModeId) REFERENCES GameMode(GameModeId)
+);
+
+CREATE TABLE Item (
+    ItemId INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Description NVARCHAR(255),
+    ImageUrl NVARCHAR(255),
+    Price INT NOT NULL CHECK (Price >= 0),
+    Category NVARCHAR(50) NOT NULL
+);
+
+CREATE TABLE Vehicle (
+    VehicleId INT IDENTITY(1,1) PRIMARY KEY,
+    Name NVARCHAR(100) NOT NULL,
+    Price INT NOT NULL CHECK (Price >= 0),
+    Speed INT NOT NULL
+);
+
+CREATE TABLE Resource (
+    ResourceId INT IDENTITY(1,1) PRIMARY KEY,
+    ResourceName NVARCHAR(100) NOT NULL
+);
+
+CREATE TABLE TransactionHistory (
+    TransactionId INT IDENTITY(1,1) PRIMARY KEY,
+    PlayerId INT NOT NULL,
+    ItemId INT NULL,
+    VehicleId INT NULL,
+    CreatedAt DATETIME NOT NULL DEFAULT GETDATE(),
+
+    FOREIGN KEY (PlayerId) REFERENCES Player(PlayerId),
+    FOREIGN KEY (ItemId) REFERENCES Item(ItemId),
+    FOREIGN KEY (VehicleId) REFERENCES Vehicle(VehicleId)
+);
+GO

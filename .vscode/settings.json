@@ -1,0 +1,21 @@
+{
+  "sqltools.connections": [
+    {
+      "name": "long",
+      "server": "localhost",
+      "port": 1433,
+      "driver": "MSSQL",
+      "username": "sa",
+      "password": "YOUR_PASSWORD_HERE",
+      "database": "MinecraftGameDB",
+      "connectionTimeout": 15,
+      "previewLimit": 50,
+      "mssqlOptions": {
+        "appName": "SQLTools",
+        "useUTC": true,
+        "encrypt": false,
+        "trustServerCertificate": true
+      }
+    }
+  ]
+}
